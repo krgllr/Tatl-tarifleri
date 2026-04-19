@@ -1,791 +1,151 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tatlı Tarifleri</title>
-  <meta name="description" content="Tatlı tarifleri, favoriler, puanlama ve admin paneli." />
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<title>Tatlı Tarifleri</title>
 
-    :root{
-      --bg:#fff8f3;
-      --card:#ffffff;
-      --brown:#7b3f19;
-      --brown-2:#a85a2a;
-      --soft:#f3dfcf;
-      --text:#4b2e2e;
-      --muted:#87685c;
-      --gold:#f0c64c;
-      --shadow:0 10px 26px rgba(0,0,0,.12);
-      --radius:20px;
-    }
+<style>
+body{font-family:Arial;background:#fff3e6;margin:0;text-align:center}
+h1{background:#8b4513;color:white;padding:20px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;padding:15px}
+.card{background:white;padding:10px;border-radius:15px;box-shadow:0 5px 10px rgba(0,0,0,0.2)}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+button{margin:5px;padding:8px;border:none;border-radius:8px;cursor:pointer}
+.edit{background:orange}
+.delete{background:red;color:white}
+.add{background:green;color:white;margin:10px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center}
+.box{background:white;padding:20px;border-radius:10px;width:300px}
+input,textarea{width:100%;margin:5px 0;padding:8px}
+</style>
 
-    body{
-      margin:0;
-      font-family:Arial, sans-serif;
-      background:
-        radial-gradient(circle at top left, #fff1e6 0%, transparent 28%),
-        radial-gradient(circle at top right, #ffe7d4 0%, transparent 22%),
-        var(--bg);
-      color:var(--text);
-    }
-
-    header{
-      background:linear-gradient(135deg,var(--brown),var(--brown-2));
-      color:#fff;
-      text-align:center;
-      padding:34px 16px 26px;
-      cursor:pointer;
-      user-select:none;
-      box-shadow:0 6px 18px rgba(0,0,0,.15);
-      position:sticky;
-      top:0;
-      z-index:50;
-    }
-
-    header h1{
-      margin:0;
-      font-size:clamp(32px,5vw,52px);
-      letter-spacing:.5px;
-    }
-
-    header p{
-      margin:10px 0 0;
-      font-size:15px;
-      opacity:.95;
-    }
-
-    .topbar{
-      max-width:1280px;
-      margin:18px auto 6px;
-      padding:0 16px;
-    }
-
-    .search-wrap{
-      background:#fff;
-      border-radius:18px;
-      box-shadow:var(--shadow);
-      padding:12px;
-    }
-
-    .search-wrap input{
-      width:100%;
-      padding:14px 16px;
-      border:2px solid #ead3c3;
-      border-radius:14px;
-      font-size:16px;
-      outline:none;
-    }
-
-    .search-wrap input:focus{
-      border-color:#c98f67;
-    }
-
-    .filters{
-      max-width:1280px;
-      margin:10px auto 0;
-      padding:0 16px 8px;
-      display:flex;
-      flex-wrap:wrap;
-      gap:8px;
-      justify-content:center;
-    }
-
-    button{
-      border:none;
-      border-radius:12px;
-      padding:11px 14px;
-      background:var(--brown);
-      color:#fff;
-      font-weight:700;
-      cursor:pointer;
-      transition:.18s ease;
-    }
-
-    button:hover{
-      transform:translateY(-1px);
-      filter:brightness(1.03);
-    }
-
-    button.secondary{
-      background:var(--soft);
-      color:var(--brown);
-    }
-
-    button.green{
-      background:#1f8d46;
-    }
-
-    button.red{
-      background:#c03434;
-    }
-
-    button.blue{
-      background:#2c6ed5;
-    }
-
-    .small-note{
-      text-align:center;
-      color:var(--muted);
-      padding:0 20px 14px;
-      font-size:13px;
-    }
-
-    .grid{
-      max-width:1280px;
-      margin:0 auto;
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-      gap:18px;
-      padding:8px 16px 26px;
-    }
-
-    .card{
-      background:var(--card);
-      border-radius:var(--radius);
-      overflow:hidden;
-      box-shadow:var(--shadow);
-      transition:transform .18s ease, box-shadow .18s ease;
-    }
-
-    .card:hover{
-      transform:translateY(-4px);
-      box-shadow:0 16px 30px rgba(0,0,0,.16);
-    }
-
-    .card img{
-      width:100%;
-      height:190px;
-      object-fit:cover;
-      display:block;
-      cursor:pointer;
-      background:#efe7e1;
-    }
-
-    .card-body{
-      padding:14px;
-    }
-
-    .card-title{
-      text-align:center;
-      font-size:24px;
-      font-weight:800;
-      color:var(--brown);
-      min-height:56px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-    }
-
-    .card-cat{
-      text-align:center;
-      color:var(--muted);
-      font-size:13px;
-      margin-top:3px;
-      margin-bottom:10px;
-      text-transform:capitalize;
-    }
-
-    .card-actions{
-      text-align:center;
-    }
-
-    .rating-text{
-      margin-top:8px;
-      font-size:14px;
-      color:#666;
-      font-weight:700;
-    }
-
-    .footer{
-      text-align:center;
-      color:#8d6e63;
-      font-size:14px;
-      padding:10px 20px 36px;
-    }
-
-    .modal{
-      display:none;
-      position:fixed;
-      inset:0;
-      background:rgba(0,0,0,.66);
-      justify-content:center;
-      align-items:center;
-      padding:18px;
-      z-index:999;
-    }
-
-    .modal-content{
-      background:#fff;
-      width:min(860px,100%);
-      max-height:92vh;
-      overflow:auto;
-      border-radius:22px;
-      padding:24px;
-      position:relative;
-      box-shadow:0 16px 34px rgba(0,0,0,.22);
-    }
-
-    .close{
-      position:absolute;
-      right:16px;
-      top:10px;
-      font-size:30px;
-      font-weight:700;
-      cursor:pointer;
-      color:var(--brown);
-    }
-
-    .recipe-grid{
-      display:grid;
-      grid-template-columns:1.05fr .95fr;
-      gap:20px;
-    }
-
-    .recipe-img{
-      width:100%;
-      border-radius:18px;
-      height:320px;
-      object-fit:cover;
-      background:#f1ebe6;
-    }
-
-    .recipe-box h2{
-      margin-top:0;
-      color:var(--brown);
-      font-size:34px;
-    }
-
-    .recipe-box p{
-      line-height:1.7;
-      font-size:16px;
-    }
-
-    .star{
-      font-size:28px;
-      color:#d2d2d2;
-      cursor:pointer;
-    }
-
-    .star.active{
-      color:var(--gold);
-    }
-
-    .admin-box{
-      background:#fff;
-      border-radius:18px;
-      padding:16px;
-      margin:14px 0;
-      box-shadow:0 5px 14px rgba(0,0,0,.08);
-      border:1px solid #f0e0d5;
-    }
-
-    .admin-row{
-      padding:10px 0;
-      border-bottom:1px solid #eee;
-    }
-
-    .admin-row:last-child{
-      border-bottom:none;
-    }
-
-    .admin-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:12px;
-    }
-
-    .admin-grid .full{
-      grid-column:1 / -1;
-    }
-
-    .admin-box input,
-    .admin-box textarea,
-    .admin-box select{
-      width:100%;
-      padding:12px;
-      border:2px solid #ead3c3;
-      border-radius:12px;
-      font-size:15px;
-      outline:none;
-      margin-top:6px;
-    }
-
-    .admin-box textarea{
-      min-height:120px;
-      resize:vertical;
-      font-family:Arial, sans-serif;
-    }
-
-    .admin-title{
-      margin:0 0 8px;
-      color:var(--brown);
-    }
-
-    .empty{
-      text-align:center;
-      color:var(--muted);
-      padding:30px 16px;
-      background:#fff;
-      border-radius:18px;
-      box-shadow:var(--shadow);
-    }
-
-    @media (max-width: 760px){
-      .recipe-grid,
-      .admin-grid{
-        grid-template-columns:1fr;
-      }
-      .recipe-img{
-        height:240px;
-      }
-    }
-  </style>
 </head>
 <body>
 
-  <header onclick="adminClick()">
-    <h1>Tatlı Tarifleri</h1>
-    <p>Fotoğrafa tıkla, tarifini gör • Favorine ekle • Puan ver</p>
-  </header>
+<h1 onclick="adminClick()">Tatlı Tarifleri</h1>
 
-  <div class="topbar">
-    <div class="search-wrap">
-      <input id="search" placeholder="Tatlı ara..." onkeyup="handleSearch()">
-    </div>
+<button class="add" onclick="openAdd()">+ Tatlı Ekle</button>
+
+<div class="grid" id="grid"></div>
+
+<!-- TARİF -->
+<div class="modal" id="recipeModal">
+  <div class="box">
+    <h2 id="rName"></h2>
+    <img id="rImg" style="width:100%;height:150px;object-fit:cover">
+    <p id="rRecipe"></p>
+    <button onclick="closeRecipe()">Kapat</button>
   </div>
+</div>
 
-  <div class="filters">
-    <button onclick="setCategory('all')">Hepsi</button>
-    <button class="secondary" onclick="setCategory('sutlu')">Sütlü</button>
-    <button class="secondary" onclick="setCategory('serbetli')">Şerbetli</button>
-    <button class="secondary" onclick="setCategory('cikolatali')">Çikolatalı</button>
-    <button class="secondary" onclick="setCategory('hamur')">Hamur işi</button>
-    <button onclick="toggleFavoritesView()">Favoriler ❤️</button>
-    <button class="blue" onclick="shareSite()">Paylaş 📤</button>
+<!-- EKLE / DÜZENLE -->
+<div class="modal" id="formModal">
+  <div class="box">
+    <input id="name" placeholder="Tatlı adı">
+    <input id="img" placeholder="Foto link">
+    <textarea id="recipe" placeholder="Tarif"></textarea>
+    <button onclick="save()">Kaydet</button>
   </div>
+</div>
 
-  <div class="small-note">Başlığa 5 kere hızlı tıklarsan admin paneli açılır.</div>
+<script>
 
-  <div class="grid" id="grid"></div>
+let desserts = JSON.parse(localStorage.getItem("tatlilar")) || [
+  {
+    name:"Brownie",
+    img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c",
+    recipe:"Çikolata erit, karıştır, pişir."
+  },
+  {
+    name:"Cheesecake",
+    img:"https://images.unsplash.com/photo-1533134242443-d4fd215305ad",
+    recipe:"Labne, bisküvi tabanı, pişir."
+  }
+];
 
-  <div class="footer">Tatlılar online olarak herkese görünür.</div>
+let editIndex = -1;
+let clickCount = 0;
 
-  <div class="modal" id="recipeModal">
-    <div class="modal-content">
-      <span class="close" onclick="closeRecipe()">&times;</span>
-      <div id="recipeContent"></div>
-    </div>
-  </div>
+function saveData(){
+  localStorage.setItem("tatlilar", JSON.stringify(desserts));
+}
 
-  <div class="modal" id="adminModal">
-    <div class="modal-content">
-      <span class="close" onclick="closeAdmin()">&times;</span>
-      <div id="adminContent"></div>
-    </div>
-  </div>
+function render(){
+  let html="";
+  desserts.forEach((d,i)=>{
+    html+=`
+    <div class="card">
+      <img src="${d.img}" onclick="openRecipe(${i})"
+      onerror="this.src='https://via.placeholder.com/300x150'">
+      <h3>${d.name}</h3>
+      <button class="edit" onclick="edit(${i})">Düzenle</button>
+      <button class="delete" onclick="del(${i})">Sil</button>
+    </div>`;
+  });
+  document.getElementById("grid").innerHTML=html;
+}
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      increment,
-      onSnapshot,
-      collection,
-      addDoc,
-      query,
-      orderBy
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+function openRecipe(i){
+  document.getElementById("recipeModal").style.display="flex";
+  document.getElementById("rName").innerText=desserts[i].name;
+  document.getElementById("rImg").src=desserts[i].img;
+  document.getElementById("rRecipe").innerText=desserts[i].recipe;
+}
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCmm3sDurtNHRvP2BRGpAVwyogEk3RzkEA",
-      authDomain: "tatli-tarifleri-e3049.firebaseapp.com",
-      projectId: "tatli-tarifleri-e3049",
-      storageBucket: "tatli-tarifleri-e3049.firebasestorage.app",
-      messagingSenderId: "839149227853",
-      appId: "1:839149227853:web:6c3f271e9c2bf437773104",
-      measurementId: "G-QY5R7H1GQJ"
-    };
+function closeRecipe(){
+  document.getElementById("recipeModal").style.display="none";
+}
 
-    const ADMIN_PASSWORD = "Tatlı789";
+function openAdd(){
+  editIndex=-1;
+  document.getElementById("formModal").style.display="flex";
+}
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const statsRef = doc(db, "stats", "global");
-    const dessertsCol = collection(db, "desserts");
+function edit(i){
+  editIndex=i;
+  document.getElementById("formModal").style.display="flex";
+  document.getElementById("name").value=desserts[i].name;
+  document.getElementById("img").value=desserts[i].img;
+  document.getElementById("recipe").value=desserts[i].recipe;
+}
 
-    const baseDesserts = [
-      {name:"Brownie",cat:"cikolatali",img:"https://picsum.photos/seed/brownie/700/500",recipe:"Çikolata ve tereyağını erit. Yumurta ve şekeri çırp. Un ve kakaoyu ekle. Kalıba döküp pişir."},
-      {name:"Cheesecake",cat:"sutlu",img:"https://picsum.photos/seed/cheesecake/700/500",recipe:"Bisküvi tabanı hazırla. Labneli harcı ekle. Fırında kontrollü pişirip soğut."},
-      {name:"Krem Karamel",cat:"sutlu",img:"https://picsum.photos/seed/kremkaramel/700/500",recipe:"Karamel yap. Sütlü yumurtalı karışımı kalıplara dök. Benmari usulü pişir."},
-      {name:"Magnolya",cat:"sutlu",img:"https://picsum.photos/seed/magnolya/700/500",recipe:"Muhallebi pişir. Bisküvi ve meyve ile kuplara kat kat diz."},
-      {name:"Mozaik Pasta",cat:"cikolatali",img:"https://picsum.photos/seed/mozaik/700/500",recipe:"Kakaolu sos ile bisküvileri karıştır. Şekil verip dondur."},
-      {name:"İrmik Helvası",cat:"serbetli",img:"https://picsum.photos/seed/irmik/700/500",recipe:"İrmiği tereyağında kavur. Şekerli süt ekleyip dinlendir."},
-      {name:"Baklava",cat:"serbetli",img:"https://picsum.photos/seed/baklava/700/500",recipe:"Yufkaları yağlayıp ceviz ekle. Fırınla, ardından şerbet dök."},
-      {name:"Tulumba",cat:"serbetli",img:"https://picsum.photos/seed/tulumba/700/500",recipe:"Hamuru pişir, sıkma torbasıyla yağa sıkıp kızart. Şerbete at."},
-      {name:"Supangle",cat:"cikolatali",img:"https://picsum.photos/seed/supangle/700/500",recipe:"Çikolatalı yoğun muhallebi pişir. Kaselere paylaştırıp soğut."},
-      {name:"Profiterol",cat:"cikolatali",img:"https://picsum.photos/seed/profiterol/700/500",recipe:"Hamur topları pişir. İçine krema doldur. Üstüne çikolata sos dök."},
-      {name:"Şöbiyet",cat:"serbetli",img:"https://picsum.photos/seed/sobiyet/700/500",recipe:"Baklavalık yufka, kaymak ve fıstıkla sar. Pişirip şerbetle."},
-      {name:"Süt Helvası",cat:"sutlu",img:"https://picsum.photos/seed/suthelvasi/700/500",recipe:"Unu tereyağında kavur. Süt ve şekerle karıştırıp fırınla."},
-      {name:"Sütlaç",cat:"sutlu",img:"https://picsum.photos/seed/sutlac/700/500",recipe:"Pirinç ve sütü pişir. Şeker ekle. Kaselere alıp soğut ya da fırınla."},
-      {name:"Lokma",cat:"serbetli",img:"https://picsum.photos/seed/lokma/700/500",recipe:"Mayalı hamuru kızgın yağa dökerek kızart. Şerbete bulayıp servis et."},
-      {name:"Çilekli Waffle",cat:"hamur",img:"https://picsum.photos/seed/waffle/700/500",recipe:"Waffle hamurunu pişir. Çikolata, çilek ve muzla süsle."},
-      {name:"Cinamon Roll",cat:"hamur",img:"https://picsum.photos/seed/cinamonroll/700/500",recipe:"Mayalı hamuru aç. Tarçınlı şeker serpip sar. Dilimleyip pişir."},
-      {name:"Trileçe",cat:"sutlu",img:"https://picsum.photos/seed/trilece/700/500",recipe:"Keki pişir. Üç süt karışımıyla ıslat. Üstüne karamel ekle."},
-      {name:"Tiramisu",cat:"sutlu",img:"https://picsum.photos/seed/tiramisu/700/500",recipe:"Kedi dili ya da kek kullan. Kahveyle ıslat. Labneli krema ile kat kat diz."},
-      {name:"Kazandibi",cat:"sutlu",img:"https://picsum.photos/seed/kazandibi/700/500",recipe:"Sütlü muhallebi yap. Tencere tabanını yakarak yüzeyi oluştur."},
-      {name:"Kemal Paşa",cat:"serbetli",img:"https://picsum.photos/seed/kemalpasa/700/500",recipe:"Tatlıyı şerbetle kaynat. Kaymakla servis et."},
-      {name:"Soğuk Baklava",cat:"serbetli",img:"https://picsum.photos/seed/sogukbaklava/700/500",recipe:"Baklavayı pişir. Sütlü hafif şerbet dök. Kakao ile tamamla."},
-      {name:"Şekerpare",cat:"serbetli",img:"https://picsum.photos/seed/sekerpare/700/500",recipe:"Hamuru yoğur, şekil ver, pişir. Fırından çıkınca şerbet dök."},
-      {name:"Kadayıf",cat:"serbetli",img:"https://picsum.photos/seed/kadayif/700/500",recipe:"Kadayıfı tereyağıyla çıtırlaştır. İçine ceviz koy. Şerbetle tamamla."},
-      {name:"Muhallebi",cat:"sutlu",img:"https://picsum.photos/seed/muhallebi/700/500",recipe:"Süt, şeker ve nişastayla klasik muhallebi pişir."},
-      {name:"Künefe",cat:"serbetli",img:"https://picsum.photos/seed/kunefe/700/500",recipe:"Tel kadayıf, peynir ve tereyağıyla hazırla. Pişirip şerbet dök."},
-      {name:"Sütlü Nuriye",cat:"serbetli",img:"https://picsum.photos/seed/sutlunuriye/700/500",recipe:"Baklavaya benzer ama daha hafif sütlü şerbet kullanılır."}
-    ];
+function save(){
+  let name=document.getElementById("name").value;
+  let img=document.getElementById("img").value;
+  let recipe=document.getElementById("recipe").value;
 
-    let customDesserts = [];
-    let currentCategory = "all";
-    let showOnlyFavorites = false;
-    let searchTimer = null;
-    let clickCount = 0;
-    let clickTimer = null;
-    let remoteStats = { visits: 0, ratings: {}, searches: {} };
-    let localFavorites = JSON.parse(localStorage.getItem("tatli_fav") || "[]");
+  if(editIndex==-1){
+    desserts.push({name,img,recipe});
+  }else{
+    desserts[editIndex]={name,img,recipe};
+  }
 
-    function allDesserts() {
-      return [...baseDesserts, ...customDesserts];
-    }
+  saveData();
+  render();
+  document.getElementById("formModal").style.display="none";
 
-    function escapeHtml(text) {
-      return String(text)
-        .replaceAll("&","&amp;")
-        .replaceAll("<","&lt;")
-        .replaceAll(">","&gt;")
-        .replaceAll('"',"&quot;")
-        .replaceAll("'","&#39;");
-    }
+  document.getElementById("name").value="";
+  document.getElementById("img").value="";
+  document.getElementById("recipe").value="";
+}
 
-    function escapeJs(text) {
-      return String(text)
-        .replaceAll("\\","\\\\")
-        .replaceAll("'","\\'");
-    }
+function del(i){
+  desserts.splice(i,1);
+  saveData();
+  render();
+}
 
-    function saveFavorites() {
-      localStorage.setItem("tatli_fav", JSON.stringify(localFavorites));
-    }
+function adminClick(){
+  clickCount++;
+  setTimeout(()=>clickCount=0,1000);
+  if(clickCount>=5){
+    alert("Admin Açıldı");
+  }
+}
 
-    async function ensureStatsDoc() {
-      const snap = await getDoc(statsRef);
-      if (!snap.exists()) {
-        await setDoc(statsRef, { visits: 0, ratings: {}, searches: {} });
-      }
-    }
+render();
 
-    async function registerVisit() {
-      if (sessionStorage.getItem("tatli_visit_registered")) return;
-      await updateDoc(statsRef, { visits: increment(1) });
-      sessionStorage.setItem("tatli_visit_registered", "1");
-    }
+</script>
 
-    function setCategory(cat) {
-      currentCategory = cat;
-      renderCards();
-    }
-    window.setCategory = setCategory;
-
-    function toggleFavoritesView() {
-      showOnlyFavorites = !showOnlyFavorites;
-      renderCards();
-    }
-    window.toggleFavoritesView = toggleFavoritesView;
-
-    function toggleFavorite(name) {
-      if (localFavorites.includes(name)) {
-        localFavorites = localFavorites.filter(x => x !== name);
-      } else {
-        localFavorites.push(name);
-      }
-      saveFavorites();
-      renderCards();
-    }
-    window.toggleFavorite = toggleFavorite;
-
-    async function setRating(name, value) {
-      const newRatings = { ...(remoteStats.ratings || {}) };
-      newRatings[name] = value;
-      await updateDoc(statsRef, { ratings: newRatings });
-    }
-    window.setRating = setRating;
-
-    function renderStars(name) {
-      const current = (remoteStats.ratings && remoteStats.ratings[name]) || 0;
-      let html = `<div style="margin-top:10px;">`;
-      for (let i = 1; i <= 5; i++) {
-        html += `<span class="star ${i <= current ? "active" : ""}" onclick="setRating('${escapeJs(name)}', ${i})">★</span>`;
-      }
-      html += `</div>`;
-      return html;
-    }
-
-    function getDessert(name) {
-      return allDesserts().find(x => x.name === name);
-    }
-
-    function openRecipe(name) {
-      const dessert = getDessert(name);
-      if (!dessert) return;
-
-      const rating = (remoteStats.ratings && remoteStats.ratings[name]) || 0;
-      const isFav = localFavorites.includes(name);
-
-      document.getElementById("recipeContent").innerHTML = `
-        <div class="recipe-grid">
-          <div>
-            <img class="recipe-img" src="${dessert.img}" alt="${escapeHtml(dessert.name)}">
-          </div>
-          <div class="recipe-box">
-            <h2>${escapeHtml(dessert.name)}</h2>
-            <p><b>Kategori:</b> ${escapeHtml(dessert.cat)}</p>
-            <p><b>Tarif:</b><br>${escapeHtml(dessert.recipe || "Tarif yakında eklenecek.")}</p>
-            <p><b>Favori:</b> ${isFav ? "Evet ❤️" : "Hayır"}</p>
-            <p><b>Puan:</b> ${rating}/5</p>
-            ${renderStars(name)}
-          </div>
-        </div>
-      `;
-      document.getElementById("recipeModal").style.display = "flex";
-    }
-    window.openRecipe = openRecipe;
-
-    function closeRecipe() {
-      document.getElementById("recipeModal").style.display = "none";
-    }
-    window.closeRecipe = closeRecipe;
-
-    function handleSearch() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(async () => {
-        const q = document.getElementById("search").value.trim().toLowerCase();
-        if (q) {
-          const newSearches = { ...(remoteStats.searches || {}) };
-          newSearches[q] = (newSearches[q] || 0) + 1;
-          await updateDoc(statsRef, { searches: newSearches });
-        }
-        renderCards();
-      }, 350);
-    }
-    window.handleSearch = handleSearch;
-
-    function renderCards() {
-      const q = document.getElementById("search").value.toLowerCase();
-
-      let list = allDesserts().filter(x => x.name.toLowerCase().includes(q));
-      if (currentCategory !== "all") list = list.filter(x => x.cat === currentCategory);
-      if (showOnlyFavorites) list = list.filter(x => localFavorites.includes(x.name));
-
-      if (!list.length) {
-        document.getElementById("grid").innerHTML = `<div class="empty">Sonuç bulunamadı.</div>`;
-        return;
-      }
-
-      document.getElementById("grid").innerHTML = list.map(x => `
-        <div class="card">
-          <img src="${x.img}" alt="${escapeHtml(x.name)}" onclick="openRecipe('${escapeJs(x.name)}')">
-          <div class="card-body">
-            <div class="card-title">${escapeHtml(x.name)}</div>
-            <div class="card-cat">${escapeHtml(x.cat)}</div>
-            <div class="card-actions">
-              <button onclick="toggleFavorite('${escapeJs(x.name)}')">
-                ${localFavorites.includes(x.name) ? "❌ Favoriden Çıkar" : "❤️ Favori"}
-              </button>
-              <div class="rating-text">⭐ ${((remoteStats.ratings || {})[x.name] || 0)}/5</div>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function getTopSearches(limit = 10) {
-      return Object.entries(remoteStats.searches || {})
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, limit);
-    }
-
-    function getTopRated(limit = 10) {
-      return allDesserts()
-        .map(s => ({ name: s.name, rating: ((remoteStats.ratings || {})[s.name] || 0) }))
-        .filter(x => x.rating > 0)
-        .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name, "tr"))
-        .slice(0, limit);
-    }
-
-    function adminClick() {
-      clickCount++;
-      clearTimeout(clickTimer);
-      clickTimer = setTimeout(() => clickCount = 0, 1000);
-      if (clickCount >= 5) {
-        clickCount = 0;
-        openAdmin();
-      }
-    }
-    window.adminClick = adminClick;
-
-    function openAdmin() {
-      const pass = prompt("Admin şifresi:");
-      if (pass !== ADMIN_PASSWORD) {
-        alert("Şifre yanlış.");
-        return;
-      }
-      realAdmin();
-    }
-
-    function realAdmin() {
-      const visits = remoteStats.visits || 0;
-      const topSearches = getTopSearches();
-      const topRated = getTopRated();
-
-      document.getElementById("adminContent").innerHTML = `
-        <h2 class="admin-title">👑 Admin Paneli</h2>
-
-        <div class="admin-box">
-          <div class="admin-row"><b>Toplam giriş:</b> ${visits}</div>
-        </div>
-
-        <div class="admin-box">
-          <h3 class="admin-title">🔥 En Çok Aranan Tatlılar</h3>
-          ${
-            topSearches.length
-              ? topSearches.map((x, i) => `<div class="admin-row">${i + 1}. ${escapeHtml(x[0])} — ${x[1]} arama</div>`).join("")
-              : `<div class="admin-row">Henüz arama yok.</div>`
-          }
-        </div>
-
-        <div class="admin-box">
-          <h3 class="admin-title">⭐ En Çok Puan Alan Tatlılar</h3>
-          ${
-            topRated.length
-              ? topRated.map((x, i) => `<div class="admin-row">${i + 1}. ${escapeHtml(x.name)} — ${x.rating}/5</div>`).join("")
-              : `<div class="admin-row">Henüz puan yok.</div>`
-          }
-        </div>
-
-        <div class="admin-box">
-          <h3 class="admin-title">➕ Yeni Tatlı Ekle</h3>
-          <div class="admin-grid">
-            <div>
-              <label>Ad</label>
-              <input id="newDessertName" placeholder="Örn: San Sebastian">
-            </div>
-            <div>
-              <label>Kategori</label>
-              <select id="newDessertCat">
-                <option value="sutlu">Sütlü</option>
-                <option value="serbetli">Şerbetli</option>
-                <option value="cikolatali">Çikolatalı</option>
-                <option value="hamur">Hamur işi</option>
-              </select>
-            </div>
-            <div class="full">
-              <label>Görsel Linki</label>
-              <input id="newDessertImg" placeholder="https://...">
-            </div>
-            <div class="full">
-              <label>Tarif</label>
-              <textarea id="newDessertRecipe" placeholder="Tatlı tarifi..."></textarea>
-            </div>
-          </div>
-          <div style="margin-top:12px;">
-            <button onclick="addDessert()">Tatlıyı Ekle</button>
-          </div>
-        </div>
-      `;
-      document.getElementById("adminModal").style.display = "flex";
-    }
-
-    async function addDessert() {
-      const name = document.getElementById("newDessertName").value.trim();
-      const cat = document.getElementById("newDessertCat").value;
-      const imgInput = document.getElementById("newDessertImg").value.trim();
-      const recipe = document.getElementById("newDessertRecipe").value.trim();
-
-      if (!name || !recipe) {
-        alert("Tatlı adı ve tarif zorunlu.");
-        return;
-      }
-
-      if (allDesserts().some(x => x.name.toLowerCase() === name.toLowerCase())) {
-        alert("Bu tatlı zaten var.");
-        return;
-      }
-
-      const img = imgInput || `https://picsum.photos/seed/${encodeURIComponent(name)}/700/500`;
-
-      await addDoc(dessertsCol, {
-        name,
-        cat,
-        img,
-        recipe,
-        createdAt: Date.now()
-      });
-
-      alert("Tatlı eklendi.");
-      realAdmin();
-    }
-    window.addDessert = addDessert;
-
-    function closeAdmin() {
-      document.getElementById("adminModal").style.display = "none";
-    }
-    window.closeAdmin = closeAdmin;
-
-    async function shareSite() {
-      const shareData = {
-        title: "Tatlı Tarifleri",
-        text: "Bu tatlı sitesine bak 🍰",
-        url: window.location.href
-      };
-
-      if (navigator.share) {
-        try { await navigator.share(shareData); } catch(e) {}
-      } else {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          alert("Link kopyalandı.");
-        } catch(e) {
-          alert("Link kopyalanamadı.");
-        }
-      }
-    }
-    window.shareSite = shareSite;
-
-    window.onclick = function(e) {
-      const recipeModal = document.getElementById("recipeModal");
-      const adminModal = document.getElementById("adminModal");
-      if (e.target === recipeModal) closeRecipe();
-      if (e.target === adminModal) closeAdmin();
-    };
-
-    onSnapshot(statsRef, (snap) => {
-      if (snap.exists()) {
-        remoteStats = snap.data();
-        renderCards();
-      }
-    });
-
-    onSnapshot(query(dessertsCol, orderBy("createdAt", "desc")), (snap) => {
-      customDesserts = snap.docs.map(d => d.data());
-      renderCards();
-    });
-
-    await ensureStatsDoc();
-    await registerVisit();
-    renderCards();
-  </script>
 </body>
 </html>
